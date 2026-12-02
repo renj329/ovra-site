@@ -238,3 +238,62 @@ th:last-child, td:last-child { border-radius:0 7px 7px 0; }
 @media(max-width:680px) {
   .realtime-page .output-area { gap:6px; }
 }
+
+/* Model editor and stage */
+.main:has(.model-studio) {
+  display:grid;
+  grid-template-columns:minmax(280px, 480px) minmax(0, 1fr);
+  grid-template-rows:auto 1fr;
+  column-gap:18px;
+  padding:5px var(--gap) 5px 8px;
+}
+.main:has(.model-studio) .toolbar { grid-area:1 / 2; justify-content:flex-end; margin:17px 0 0; }
+.main:has(.model-studio) .toolbar-credits .pill:first-child { background:transparent; }
+.model-studio, .model-studio #model-view, .model-studio .model-layout { display:contents; }
+.model-studio > .model-view-tabs { grid-area:1 / 2; z-index:1; align-self:end; justify-self:start; margin-bottom:3px; }
+.model-studio .model-view-tabs .chip { background:#efedf2; min-height:36px; padding-inline:14px; }
+.model-studio .model-view-tabs .chip[aria-current] { background:#212124; }
+.model-studio .input-panel {
+  grid-area:1 / 1 / span 2; background:#faf9fc; padding:20px 14px 5px; gap:15px;
+  align-self:stretch; align-content:start; min-width:0;
+}
+.studio-editor-head h2 { font-size:24px; }
+.studio-model-picker { position:relative; flex:none; font-size:14px; font-weight:500; }
+.studio-model-picker summary { cursor:pointer; list-style:none; border-radius:999px; padding:10px 14px; background:#efedf2; }
+.studio-model-picker summary::-webkit-details-marker { display:none; }
+.studio-model-picker summary::after { content:"▾"; margin-left:8px; }
+.studio-model-options { position:absolute; z-index:3; top:calc(100% + 4px); right:0; min-width:135px; box-shadow:0 4px 16px #211f2225; background:white; padding:4px; border-radius:12px; }
+.studio-model-options a { display:block; white-space:nowrap; padding:9px; border-radius:8px; }
+.studio-model-options a:hover, .studio-model-options a[aria-current] { background:#efedf2; }
+.model-studio .preset-grid { gap:12px; }
+.realtime-page .model-studio .preset-grid button[aria-pressed=true] { box-shadow:inset 0 0 0 2px #212124; }
+.realtime-page .model-studio .preset-grid button[aria-pressed=true] img { border:2px solid #212124; border-radius:inherit; }
+.studio-stage { grid-area:2 / 2; min-width:0; }
+.studio-stage > h1 { margin:48px 0 clamp(32px, 3.4vw, 68px); text-align:center; font-size:clamp(23px, 3vw, 48px); font-weight:800; letter-spacing:-.045em; }
+.model-studio .output-area { width:min(100%, 932px); margin-inline:auto; gap:24px; }
+.model-studio .output-panel { position:relative; width:100%; min-height:0; aspect-ratio:var(--preview-ratio,16 / 9); border-radius:16px; }
+.model-studio .output-empty { padding:12px; }
+.model-studio .output-tools { flex-wrap:wrap; }
+.model-studio .output-tools .chip { background:white; min-height:38px; }
+.model-studio .output-panel :is(video,.sample-preview) { width:100%; height:100%; object-fit:cover; }
+.model-studio .studio-inset { position:absolute; width:14.5%; aspect-ratio:16 / 9; object-fit:cover; right:2%; bottom:4%; border-radius:10px; }
+.realtime-page .model-studio .output-area > :is(.output-tools,.output-panel) { width:100%; }
+.realtime-page .model-studio .output-area[data-ratio="9:16"] { max-width:390px; }
+.realtime-page .model-studio .output-area[data-ratio="1:1"] { max-width:625px; }
+.model-studio #session-status[data-active]::before { background:#42bc26; }
+.model-studio #disconnect { background:#fae4e7; color:#a82f35; }
+.model-studio #disconnect::before { content:"■"; }
+.model-studio #record-preview::before { content:"●"; color:#ad373c; }
+.realtime-page .model-studio .session-bar { margin:0; background:#ebebf0; color:#5b5967; padding:8px 10px 8px 16px; }
+.realtime-page .model-studio .session-bar .chip { background:white; color:#212125; min-height:36px; }
+@media(max-width:1150px) {
+  .main:has(.model-studio) { grid-template-columns:minmax(235px, 34%) minmax(0, 1fr); }
+  .main:has(.model-studio) .toolbar { min-height:86px; }
+  .studio-stage > h1 { margin-top:22px; }
+}
+@media(max-width:850px) {
+  .main:has(.model-studio) { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto; gap:12px; padding-inline:12px; }
+  .main:has(.model-studio) .toolbar, .model-studio > .model-view-tabs { grid-area:1 / 1; }
+  .model-studio .input-panel { grid-area:2 / 1; }
+  .studio-stage { grid-area:3 / 1; }
+}

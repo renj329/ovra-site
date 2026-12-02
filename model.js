@@ -57,8 +57,11 @@ export function renderModel(root, params) {
     document.querySelector(".platform").classList.add("realtime-page");
   }
   const batch = tab === "batch";
+  const studio = tab !== "api";
+  const versions = `<nav class="model-versions" aria-label="Model version">${["x2.1","x2.0"].map(version => `<a href="${escapeText(modelRoute({model:version}))}" ${version === model ? 'aria-current="page"' : ""}>Xmax ${version.toUpperCase()}</a>`).join("")}</nav>`;
+  if (studio) root.classList.add("model-studio");
   root.innerHTML = `
-    <nav class="model-versions" aria-label="Model version">${["x2.1","x2.0"].map(version => `<a href="${escapeText(modelRoute({model:version}))}" ${version === model ? 'aria-current="page"' : ""}>Xmax ${version.toUpperCase()}</a>`).join("")}</nav>
+    ${studio ? "" : versions}
     <nav class="tabs model-view-tabs" aria-label="Model views">${[["realtime","Realtime"],["batch","Batch"],["api","API"]].map(([key,label]) => `<a class="chip" href="${escapeText(modelRoute({tab:key}))}" ${key === tab ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
     <div id="model-view"></div>`;
   const view = root.querySelector("#model-view");
@@ -86,7 +89,12 @@ export function renderModel(root, params) {
   view.innerHTML = `
     <div class="model-layout">
       <section class="panel input-panel">
-        <div class="between"><h2>${batch ? "Input video" : "Input"}</h2><small>${batch ? "2 credits/s" : "1 credit/s"}</small></div>
+        <div class="between studio-editor-head"><h2>${mode}</h2>
+          <details class="studio-model-picker"><summary>Xmax ${model.toUpperCase()}</summary>
+            ${versions.replace('class="model-versions"', 'class="studio-model-options"')}
+          </details>
+        </div>
+        ${batch ? '<div class="between"><h2>Input video</h2><small>2 credits/s</small></div>' : ""}
         ${batch ? `
         <button type="button" class="upload" data-upload><img alt="" src="./imgUpload.svg">Upload video</button>
         <input id="video-file" type="file" accept="video/*" hidden>
@@ -104,11 +112,13 @@ export function renderModel(root, params) {
         <input id="video-file" type="file" accept="video/*" hidden>
         <input id="reference-file" type="file" accept="image/*" hidden>
         `}
-        <div class="preset-grid">${Array.from({length:11},(_,index) => `<button type="button" aria-label="Reference preset ${index+1}" aria-pressed="${index===0}"><img alt="" src="${asset("imgReferenceCharacter.png")}"></button>`).join("")}<button type="button" aria-label="Upload reference" data-reference><img src="${asset("imgAdd.svg")}" alt=""><span>Reference</span></button></div>
+        <div class="preset-grid">${Array.from({length:batch ? 11 : 23},(_,index) => `<button type="button" aria-label="Reference preset ${index+1}" aria-pressed="${index===0}"><img alt="" src="${asset("imgReferenceCharacter.png")}"></button>`).join("")}<button type="button" aria-label="Upload reference" data-reference><img src="${asset("imgAdd.svg")}" alt=""><span>Reference</span></button></div>
       </section>
-      <section class="output-area">
+      <section class="studio-stage">
+      <h1>XMAX ${model.toUpperCase()} ${batch ? "BATCH" : "REALTIME"}</h1>
+      <div class="output-area">
         <div class="between output-tools"><span id="session-status" class="chip">Waiting</span>
-          ${batch ? "" : '<div class="tabs"><select aria-label="Aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select><button type="button" class="chip" id="disconnect" hidden>Disconnect</button></div>'}
+          ${batch ? "" : '<div class="tabs"><select aria-label="Aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select><button type="button" class="chip" id="record-preview" hidden>Record</button><button type="button" class="chip" id="disconnect" hidden>Stop session</button></div>'}
         </div>
         <div class="panel output-panel">
           <div class="output-empty">
@@ -116,10 +126,13 @@ export function renderModel(root, params) {
           </div>
           <video id="input-preview" muted autoplay playsinline controls hidden></video>
           <img id="sample-preview" class="sample-preview" alt="Sample video still" src="${asset(sampleImage)}" hidden>
+          ${batch ? "" : `<img class="studio-inset" src="${asset(sampleImage)}" alt="" hidden>`}
         </div>
+        ${batch ? "" : '<div class="session-bar"><span>Your realtime output includes an AI-generated watermark.</span><button class="chip" type="button" data-watermark>Apply to remove</button></div>'}
+      </div>
       </section>
     </div>
-    ${batch ? "" : '<div class="session-bar"><span>Your realtime output carries an AI-generated watermark. Apply for removal in a couple of clicks.</span><button class="chip purple" type="button" data-watermark>Apply to remove</button></div><div id="video-settings" class="settings" popover><h2>Video settings</h2><label>Resolution <select><option>720p</option><option>1080p</option></select></label><label>Frame rate <select><option>30 FPS</option><option>24 FPS</option></select></label><button class="chip purple" type="button" id="enable-camera">Start camera</button></div>'}`;
+    ${batch ? "" : '<div id="video-settings" class="settings" popover><h2>Video settings</h2><label>Resolution <select><option>720p</option><option>1080p</option></select></label><label>Frame rate <select><option>30 FPS</option><option>24 FPS</option></select></label><button class="chip purple" type="button" id="enable-camera">Start camera</button></div>'}`;
 
   const video = view.querySelector("video");
   const fileInput = view.querySelector("#video-file");
@@ -128,6 +141,9 @@ export function renderModel(root, params) {
   const empty = view.querySelector(".output-empty");
   const status = view.querySelector("#session-status");
   const disconnect = view.querySelector("#disconnect");
+  const record = view.querySelector("#record-preview");
+  const inset = view.querySelector(".studio-inset");
+  if (record) record.onclick = () => previewNotice("Record", "Recording is unavailable in this preview.");
   let sourceUrl;
   let cameraStream;
   function stopInput() {
@@ -144,7 +160,12 @@ export function renderModel(root, params) {
     video.hidden = kind !== "video";
     sample.hidden = kind !== "sample";
     status.textContent = batch ? "Input ready" : kind === "sample" ? "Sample preview" : "Local preview";
-    if (disconnect) disconnect.hidden = false;
+    if (disconnect) {
+      disconnect.hidden = false;
+      record.hidden = false;
+      inset.hidden = kind !== "sample";
+      status.dataset.active = "true";
+    }
   }
   view.querySelectorAll("[data-upload]").forEach(button => button.onclick = () => fileInput.click());
   fileInput.onchange = () => {
@@ -163,7 +184,8 @@ export function renderModel(root, params) {
     video.hidden = true;
     sample.hidden = true;
     empty.hidden = false;
-    disconnect.hidden = true;
+    disconnect.hidden = record.hidden = inset.hidden = true;
+    delete status.dataset.active;
     status.textContent = "Waiting";
   };
   let disposed = false;
