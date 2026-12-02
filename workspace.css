@@ -254,7 +254,7 @@ th:last-child, td:last-child { border-radius:0 7px 7px 0; }
 .model-studio .model-view-tabs .chip { background:#efedf2; min-height:36px; padding-inline:14px; }
 .model-studio .model-view-tabs .chip[aria-current] { background:#212124; }
 .model-studio .input-panel {
-  grid-area:1 / 1 / span 2; background:#faf9fc; padding:20px 14px 5px; gap:15px;
+  grid-area:1 / 1 / span 2; background:#fcfbfe; padding:20px 14px 5px; gap:15px;
   align-self:stretch; align-content:start; min-width:0;
 }
 .studio-editor-head h2 { font-size:24px; }
